@@ -14,7 +14,7 @@ issn = "0955-7997",
 doi = "https://doi.org/10.1016/j.enganabound.2022.04.036",  
 author = "R. Vel\'azquez-Mata and A. Romero and J. Dom\'inguez and A. Tadeu and P. Galv\'in"}
 
-@article{ij--velazquez26a,
+@article{ij-eabe-velazquez26a,
 title = "A unified BEM approach for complex and degenerate geometries based on the Burton-Miller method",
 journal = "Engineering Analysis with Boundary Elements",
 volume = "182",
