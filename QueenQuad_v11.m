@@ -1,31 +1,25 @@
 % QUEEN QUADRATURE (velazQez domingUez romEro tadEu galviN)
 % Author Info
-% Rocio Velazquez, Antonio Romero, Jose Dominguez, Antonio Tadeu, Pedro Galvin - Universidad de Sevilla (Spain), ITECONS (Portugal) - last modified 25/08/2022
+% Rocio Velazquez, Antonio Romero, Jose Dominguez, Antonio Tadeu, Pedro Galvin - Universidad de Sevilla (Spain), ITECONS (Portugal) - last modified 11/04/2022
 %
-% References
-
+% Reference
 % Rocio Velazquez, Antonio Romero, Jose Dominguez, Antonio Tadeu, Pedro Galvin,
 % A novel high-performance quadrature rule for BEM formulations,
 % Engineering Analysis with Boundary Elements, 2022, ISSN 0955-7997,
-% http://dx.doi.org/j.enganabound.2022.04.036
+% http://dx.doi.org/10.1016/j.enganabound.
 
-% Rocio Velazquez, Antonio Romero, Antonio Tadeu, Pedro Galvin,
-% Quadrature rule for BEM formulations involving singularities up to order 1/r2,
-
-%
-% You can download the QUEEN 1.1 source file (November 11th 2022) here:
 % https://personal.us.es/pedrogalvin/queen.en.html
 
-% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
-% THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-% FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-% DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
-% OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-% HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-% STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" 
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
+% THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE 
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE 
+% FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL 
+% DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS 
+% OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) 
+% HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, 
+% STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) 
+% ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, 
 % EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 classdef QueenQuad_v11
@@ -165,7 +159,7 @@ classdef QueenQuad_v11
 
             % weights and moments
             obj.IntegrationWeights=zeros(obj.nQ*(N+1),obj.TotalElementNodes);
-            obj.IntegrationMoments=zeros(4*(N+1),obj.TotalElementNodes); 
+            obj.IntegrationMoments=zeros(3*(N+1),obj.TotalElementNodes); % cambiar a 4 para P4
 
             for iNode=1:obj.TotalElementNodes
 
@@ -176,27 +170,24 @@ classdef QueenQuad_v11
                 % Singular functions
                 f1=@(t) log(abs(Xi_p-(2*t-1)));
                 f2=@(t) 1./(Xi_p-(2*t-1));
-                f3=@(t) 1./(Xi_p-(2*t-1)).^2;
 
                 % Compute function phi at each t
                 P1=zeros(N+1,obj.nQ*(N+1));
                 P2=zeros(N+1,obj.nQ*(N+1));
                 P3=zeros(N+1,obj.nQ*(N+1));
-                P4=zeros(N+1,obj.nQ*(N+1));
                 %
                 for k=0:N
                     P1(k+1,:)=obj.Bern(N,k,t)*2;
                     P2(k+1,:)=obj.Bern(N,k,t).*f1(t)*2;
                     P3(k+1,:)=obj.Bern(N,k,t).*f2(t)*2;
-                    P4(k+1,:)=obj.Bern(N,k,t).*f3(t)*2;
                 end
-                Phi=[P1; P2; P3; P4];
+                Phi=[P1; P2; P3; ];
 
                 % Moments computation
                 Int1=zeros(N+1,1);
                 Int2=zeros(N+1,1);
                 Int3=zeros(N+1,1);
-                Int4=zeros(N+1,1);
+
                 %
                 for k=0:N
                     Int1(k+1)=obj.BernIntegral(N);
@@ -206,16 +197,13 @@ classdef QueenQuad_v11
                     Int3(k+1)=obj.Bern(N,k,t_p)*obj.FinitePart2a(Xi_p) +...
                         integral(@(t) ((obj.Bern(N,k,t)-obj.Bern(N,k,t_p)).*f2(t))*2,0,1);
 
-                    Int4(k+1,:)=obj.Bern(N,k,t_p)*obj.FinitePart2b(Xi_p) - ...
-                        0.5*obj.BernDerivate(N,k,t_p)*obj.FinitePart2a(Xi_p)+...
-                        quadgk(@(t) ((obj.Bern(N,k,t)-obj.Bern(N,k,t_p)+0.5*obj.BernDerivate(N,k,t_p).*(Xi_p-(2*t-1))).*f3(t))*2,0,1);   %integral
-
                 end
-                obj.IntegrationMoments(:,iNode)=[Int1; Int2; Int3; Int4];
+                obj.IntegrationMoments(:,iNode)=[Int1; Int2; Int3; ];
 
                 % Solve
                 obj.IntegrationWeights(:,iNode)=...
                     2*lsqminnorm(Phi,obj.IntegrationMoments(:,iNode));
+
             end
             obj.IntegrationPoints=Xi;
         end
@@ -298,15 +286,6 @@ classdef QueenQuad_v11
             end
         end
         %--------------
-        function Int2b=FinitePart2b(x)
-            % This function computes the finite part of integral 1/(x-t)^2
-            if abs(x)==1
-                Int2b=-0.5;
-            else
-                Int2b=2./(x.^2-1);
-            end
-        end
-        %--------------
     end
     %
 end
@@ -337,7 +316,7 @@ function [x,w,P]=lglwt(N)
 % ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 % POSSIBILITY OF SUCH DAMAGE.
 
-% The downloaded function has been modified
+% The downloaded function has been modified 
 
 % Truncation + 1
 N1=N+1;
@@ -390,7 +369,7 @@ function [x,w]=lgwt(N,a,b)
 % ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 % POSSIBILITY OF SUCH DAMAGE.
 
-% The downloaded function has been modified
+% The downloaded function has been modified 
 
 N=N-1;
 N1=N+1; N2=N+2;

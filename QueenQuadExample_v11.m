@@ -1,3 +1,4 @@
+%% 
 % This script provides a procedure that allows to compute the boundary integral equations by numerical quadratures.
 % The methodology is based on the obtain of the weights of the quadrature rules by the solution of an underdetermined
 % system of equations in the minimum norm sense.
@@ -17,7 +18,7 @@
 % Singular functions
 % f1= @(Xi) log(abs(Xi_p-Xi));   % integralcase=1
 % f2 =@(Xi) 1./(Xi_p-Xi);        % integralcase=2
-% f3 =@(Xi) 1./(Xi_p-Xi).^2;     % integralcase=3
+
 %% Outputs
 % ElementOrder                   % Element order
 % ElementType                    % Element type
@@ -33,27 +34,21 @@
 %% Author Info
 % Rocio Velazquez, Antonio Romero, Jose Dominguez, Antonio Tadeu, Pedro Galvin - Universidad de Sevilla (Spain), ITECONS (Portugal) - last modified 11/04/2022
 %
-%% References
+%% Reference
 % Rocio Velazquez, Antonio Romero, Jose Dominguez, Antonio Tadeu, Pedro Galvin,
 % A novel high-performance quadrature rule for BEM formulations,
 % Engineering Analysis with Boundary Elements, 2022, ISSN 0955-7997,
-% http://dx.doi.org/j.enganabound.2022.04.036
-%
-% Rocio Velazquez, Antonio Romero, Antonio Tadeu, Pedro Galvin,
-% Quadrature rule for BEM formulations involving singularities up to order 1/r2,
+% http://dx.doi.org/10.1016/j.enganabound.
 
-%
-% You can download the QUEEN 1.1 source file (November 11th 2022) here:
 % https://personal.us.es/pedrogalvin/queen.en.html
 
 %% -------------------------------------
-
 % Example
 close all
 ElementOrder=4;
 ElementType='cheby1';
 obj=QueenQuad_v11(ElementOrder,ElementType);
-integralcase=3;
+integralcase=2;
 
 % Collocation point
 iNode=3;
@@ -63,15 +58,10 @@ iNode=3;
 Xi_p=obj.ElementNodes(iNode);
 
 % Integrand
-% Reference
-% http://dx.doi.org/j.enganabound.2022.04.036
 f0= @(Xi) 1;                   %integralcase=0
 % Singular functions
 f1= @(Xi) log(abs(Xi_p-Xi));   %integralcase=1
 f2 =@(Xi) 1./(Xi_p-Xi);        %integralcase=2
-% Reference
-% http://dx.doi.org/j.enganabound.
-f3 =@(Xi) 1./(Xi_p-Xi).^2;     %integralcase=3
 
 if integralcase==0
     Fun=@(Xi) bsxfun(@times,obj.ShapeFunction(obj,Xi),f0(Xi));
@@ -79,10 +69,8 @@ elseif integralcase==1
     Fun=@(Xi) bsxfun(@times,obj.ShapeFunction(obj,Xi),f1(Xi));
 elseif integralcase==2
     Fun=@(Xi) bsxfun(@times,obj.ShapeFunction(obj,Xi),f2(Xi));
-elseif integralcase==3
-    Fun=@(Xi) bsxfun(@times,obj.ShapeFunction(obj,Xi),f3(Xi));
 else
-    error('integralcase variable should be 1, 2 or 3')
+    error('integralcase variable should be 1 or 2')
 end
 
 % Plot Shape Functions and Integrands
@@ -109,8 +97,6 @@ elseif integralcase==1
     ylim([-2 1])
 elseif integralcase==2
     ylim([-10 10])
-elseif integralcase==3
-    ylim([-1 100])
 end
 
 % Integral computed by QueenQuad
